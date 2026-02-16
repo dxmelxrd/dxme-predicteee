@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Dxme Prédict</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo" style="background: var(--neon-purple);">D</div>
+        <h1 class="login-title">Admin Panel</h1>
+        <p class="login-subtitle">Connexion administrateur</p>
+      </div>
+      
+      <div id="login-error" class="login-error hidden">
+        <div class="alert alert-error"></div>
+      </div>
+      
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <label class="form-label">Identifiant</label>
+          <input 
+            type="text" 
+            id="username" 
+            class="form-input" 
+            placeholder="Nom d'utilisateur"
+            required
+          >
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <input 
+            type="password" 
+            id="password" 
+            class="form-input" 
+            placeholder="Mot de passe"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Se Connecter
+        </button>
+      </form>
+      
+      <div class="login-footer">
+        <a href="/" style="color: var(--text-muted);">← Retour au site</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errorDiv = document.getElementById('login-error');
+      
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          window.location.href = '/admin-panel';
+        } else {
+          errorDiv.querySelector('.alert').textContent = data.message;
+          errorDiv.classList.remove('hidden');
+        }
+      } catch (error) {
+        errorDiv.querySelector('.alert').textContent = 'Erreur de connexion';
+        errorDiv.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dxme Prédict - Pronostics Sportifs Premium</title>
+  <meta name="description" content="Plateforme de pronostics sportifs de football. Analyses avancées, probabilités et prédictions fiables.">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <!-- Page de connexion -->
+  <div id="login-page" class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">D</div>
+        <h1 class="login-title">Dxme Prédict</h1>
+        <p class="login-subtitle">Entrez votre code d'accès</p>
+      </div>
+      
+      <div id="login-error" class="login-error hidden">
+        <div class="alert alert-error"></div>
+      </div>
+      
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <input 
+            type="text" 
+            id="access-code" 
+            class="form-input" 
+            placeholder="XXXX-XXXX-XXXX"
+            autocomplete="off"
+            maxlength="14"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Accéder aux Pronostics
+        </button>
+      </form>
+      
+      <div class="login-footer">
+        <a href="/admin" style="color: var(--text-muted);">Connexion Administrateur</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Client -->
+  <div id="dashboard-page" class="hidden">
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">D</div>
+        <span class="logo-text">Dxme Prédict</span>
+      </div>
+      <div class="header-actions">
+        <div class="status-indicator">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">En ligne</span>
+        </div>
+        <button id="logout-btn" class="btn btn-secondary btn-small">Déconnexion</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container">
+        <div class="dashboard-header">
+          <h1 class="dashboard-title">Dashboard</h1>
+          <div class="user-info">
+            <span style="color: var(--text-secondary);">Code: </span>
+            <span id="user-code" style="font-family: var(--font-display);"></span>
+          </div>
+        </div>
+
+        <!-- Hero Section - Match du jour -->
+        <section class="hero-section" id="hero-section">
+          <span class="hero-label">⭐ Match du Jour</span>
+          <div class="hero-match">
+            <div class="hero-team">
+              <div style="font-size: 2rem;">🏠</div>
+              <div class="hero-team-name" id="hero-home">-</div>
+            </div>
+            <div class="hero-vs">VS</div>
+            <div class="hero-team">
+              <div style="font-size: 2rem;">✈️</div>
+              <div class="hero-team-name" id="hero-away">-</div>
+            </div>
+          </div>
+          <div class="hero-prediction">
+            <div style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0.5rem;">Score Prédit</div>
+            <div class="hero-odds" id="hero-score">-</div>
+            <div style="margin-top: 0.5rem; font-size: 0.875rem;">
+              <span style="color: var(--text-secondary);">Confiance: </span>
+              <span id="hero-confidence"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grille des pronostics -->
+        <h2 style="margin-bottom: 1.5rem;">Pronostics Disponibles</h2>
+        
+        <div id="predictions-loading" class="loading">
+          <div class="spinner"></div>
+          <p>Chargement des pronostics...</p>
+        </div>
+
+        <div id="predictions-grid" class="predictions-grid hidden">
+          <!-- Les cartes de pronostics seront injectées ici -->
+        </div>
+
+        <div id="no-predictions" class="hidden" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+          <p>Aucun pronostic disponible pour le moment.</p>
+          <p>Revenez plus tard pour de nouvelles prédictions.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Détails du Pronostic -->
+  <div id="prediction-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Détails du Pronostic</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Contenu dynamique -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Variables globales
+    let currentPredictions = [];
+
+    // Formater le code d'accès pour l'affichage
+    function formatCodeDisplay(code) {
+      return code ? code.substring(0, 4) + '****' : '';
+    }
+
+    // Vérifier le statut du site
+    async function checkStatus() {
+      try {
+        const response = await fetch('/api/status');
+        const data = await response.json();
+        
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        
+        if (data.maintenance) {
+          statusDot.classList.add('maintenance');
+          statusText.textContent = 'Maintenance';
+        } else {
+          statusDot.classList.remove('maintenance');
+          statusText.textContent = 'En ligne';
+        }
+      } catch (error) {
+        console.error('Erreur statut:', error);
+      }
+    }
+
+    // Vérifier la session
+    async function checkSession() {
+      try {
+        const response = await fetch('/api/client/check');
+        const data = await response.json();
+        
+        if (data.authenticated) {
+          showDashboard(data.client);
+        } else {
+          showLogin();
+        }
+      } catch (error) {
+        console.error('Erreur session:', error);
+        showLogin();
+      }
+    }
+
+    // Afficher la page de connexion
+    function showLogin() {
+      document.getElementById('login-page').classList.remove('hidden');
+      document.getElementById('dashboard-page').classList.add('hidden');
+    }
+
+    // Afficher le dashboard
+    function showDashboard(client) {
+      document.getElementById('login-page').classList.add('hidden');
+      document.getElementById('dashboard-page').classList.remove('hidden');
+      document.getElementById('user-code').textContent = client.code;
+      
+      loadPredictions();
+    }
+
+    // Soumettre le formulaire de connexion
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const codeInput = document.getElementById('access-code');
+      const code = codeInput.value.replace(/-/g, '').toUpperCase();
+      const errorDiv = document.getElementById('login-error');
+      
+      if (code.length < 8) {
+        errorDiv.querySelector('.alert').textContent = 'Code invalide';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/client/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: codeInput.value.trim() })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          errorDiv.classList.add('hidden');
+          checkSession();
+        } else {
+          errorDiv.querySelector('.alert').textContent = data.message;
+          errorDiv.classList.remove('hidden');
+        }
+      } catch (error) {
+        errorDiv.querySelector('.alert').textContent = 'Erreur de connexion';
+        errorDiv.classList.remove('hidden');
+      }
+    });
+
+    // Déconnexion
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await fetch('/api/client/logout', { method: 'POST' });
+      showLogin();
+      document.getElementById('access-code').value = '';
+    });
+
+    // Charger les pronostics
+    async function loadPredictions() {
+      try {
+        document.getElementById('predictions-loading').classList.remove('hidden');
+        document.getElementById('predictions-grid').classList.add('hidden');
+        document.getElementById('no-predictions').classList.add('hidden');
+        
+        const response = await fetch('/api/predictions');
+        const data = await response.json();
+        
+        if (data.success) {
+          currentPredictions = data.predictions;
+          renderPredictions();
+        }
+      } catch (error) {
+        console.error('Erreur chargement:', error);
+      }
+    }
+
+    // Afficher les pronostics
+    function renderPredictions() {
+      document.getElementById('predictions-loading').classList.add('hidden');
+      
+      if (currentPredictions.length === 0) {
+        document.getElementById('no-predictions').classList.remove('hidden');
+        return;
+      }
+      
+      document.getElementById('predictions-grid').classList.remove('hidden');
+      
+      const grid = document.getElementById('predictions-grid');
+      grid.innerHTML = '';
+      
+      // Afficher le match du jour en premier
+      if (currentPredictions.length > 0) {
+        const heroPred = currentPredictions[0];
+        document.getElementById('hero-home').textContent = heroPred.home_team;
+        document.getElementById('hero-away').textContent = heroPred.away_team;
+        document.getElementById('hero-score').textContent = heroPred.predicted_score || 'À venir';
+        
+        // Étoiles de confiance
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+          stars += `<span class="star ${i <= heroPred.confidence ? 'filled' : ''}">★</span>`;
+        }
+        document.getElementById('hero-confidence').innerHTML = stars;
+      }
+      
+      // Créer les cartes
+      currentPredictions.forEach((pred, index) => {
+        const card = document.createElement('div');
+        card.className = 'prediction-card';
+        card.onclick = () => openPredictionModal(index);
+        
+        const matchDate = new Date(pred.match_datetime);
+        const dateStr = matchDate.toLocaleDateString('fr-FR', { 
+          day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+        
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+          stars += `<span class="star ${i <= pred.confidence ? 'filled' : ''}">★</span>`;
+        }
+        
+        card.innerHTML = `
+          <div class="prediction-header">
+            <span class="prediction-competition">${pred.competition || 'Football'}</span>
+            <span class="prediction-datetime">${dateStr}</span>
+          </div>
+          <div class="prediction-teams">
+            <div class="prediction-team">
+              <div style="font-size: 1.5rem;">🏠</div>
+              <div class="prediction-team-name">${pred.home_team}</div>
+            </div>
+            <div class="prediction-vs">VS</div>
+            <div class="prediction-team">
+              <div style="font-size: 1.5rem;">✈️</div>
+              <div class="prediction-team-name">${pred.away_team}</div>
+            </div>
+          </div>
+          <div class="prediction-score">${pred.predicted_score || 'En attente'}</div>
+          <div class="prediction-footer">
+            <div class="prediction-confidence">
+              <span class="prediction-confidence-label">Confiance:</span>
+              ${stars}
+            </div>
+            <div class="prediction-bet">${getRecommendedBet(pred)}</div>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    // Obtenir le pari recommandé
+    function getRecommendedBet(pred) {
+      if (pred.home_odds && pred.home_odds > pred.away_odds && pred.home_odds > pred.draw_odds) {
+        return `1: ${pred.home_odds.toFixed(2)}`;
+      } else if (pred.away_odds && pred.away_odds > pred.home_odds && pred.away_odds > pred.draw_odds) {
+        return `2: ${pred.away_odds.toFixed(2)}`;
+      } else if (pred.draw_odds) {
+        return `X: ${pred.draw_odds.toFixed(2)}`;
+      }
+      return 'Voir analyse';
+    }
+
+    // Ouvrir le modal de détail
+    function openPredictionModal(index) {
+      const pred = currentPredictions[index];
+      const modal = document.getElementById('prediction-modal');
+      const body = document.getElementById('modal-body');
+      
+      // Calculer les probabilités basées sur les cotes
+      const totalOdds = (pred.home_odds || 0) + (pred.draw_odds || 0) + (pred.away_odds || 0);
+      const homeProb = pred.home_odds ? Math.round((1/pred.home_odds / (1/pred.home_odds + 1/pred.draw_odds + 1/pred.away_odds)) * 100) : 33;
+      const drawProb = pred.draw_odds ? Math.round((1/pred.draw_odds / (1/pred.home_odds + 1/pred.draw_odds + 1/pred.away_odds)) * 100) : 33;
+      const awayProb = 100 - homeProb - drawProb;
+      
+      // Récupérer les données de match
+      const homeData = pred.match_data?.find(m => m.team === pred.home_team);
+      const awayData = pred.match_data?.find(m => m.team === pred.away_team);
+      
+      const homeStats = homeData?.stats ? JSON.parse(homeData.stats) : {};
+      const awayStats = awayData?.stats ? JSON.parse(awayData.stats) : {};
+      
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += `<span class="star ${i <= pred.confidence ? 'filled' : ''}">★</span>`;
+      }
+      
+      body.innerHTML = `
+        <div class="prediction-details">
+          <!-- Probabilités -->
+          <div class="detail-section">
+            <div class="detail-title">Probabilités</div>
+            <div class="probability-bar">
+              <div class="probability-segment probability-home" style="width: ${homeProb}%">
+                ${homeProb}%
+              </div>
+              <div class="probability-segment probability-draw" style="width: ${drawProb}%">
+                ${drawProb}%
+              </div>
+              <div class="probability-segment probability-away" style="width: ${awayProb}%">
+                ${awayProb}%
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary);">
+              <span>${pred.home_team}: ${homeProb}%</span>
+              <span>Nul: ${drawProb}%</span>
+              <span>${pred.away_team}: ${awayProb}%</span>
+            </div>
+          </div>
+          
+          <!-- Cotes -->
+          <div class="detail-section">
+            <div class="detail-title">Cotes</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+              <div>
+                <div style="font-size: 1.5rem; font-family: var(--font-display); color: var(--neon-cyan);">
+                  ${pred.home_odds?.toFixed(2) || '-'}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">1</div>
+              </div>
+              <div>
+                <div style="font-size: 1.5rem; font-family: var(--font-display); color: var(--neon-yellow);">
+                  ${pred.draw_odds?.toFixed(2) || '-'}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">X</div>
+              </div>
+              <div>
+                <div style="font-size: 1.5rem; font-family: var(--font-display); color: var(--neon-purple);">
+                  ${pred.away_odds?.toFixed(2) || '-'}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">2</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Forme des équipes -->
+          <div class="detail-section">
+            <div class="detail-title">Forme des Équipes</div>
+            <div class="team-stats">
+              <div class="team-stat">
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                  ${pred.home_team}
+                </div>
+                <div class="form-display">
+                  ${(homeStats.last_5_matches || 'D D D D D').split(' ').map(r => `<div class="form-result ${r}">${r}</div>`).join('')}
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem;">
+                  ${homeStats.goals_scored || 0} BP / ${homeStats.goals_conceded || 0} BC
+                </div>
+              </div>
+              <div class="team-stat">
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                  ${pred.away_team}
+                </div>
+                <div class="form-display">
+                  ${(awayStats.last_5_matches || 'D D D D D').split(' ').map(r => `<div class="form-result ${r}">${r}</div>`).join('')}
+                </div>
+                <div style="margin-top: 0.5rem; font-size: 0.875rem;">
+                  ${awayStats.goals_scored || 0} BP / ${awayStats.goals_conceded || 0} BC
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Analyse -->
+          ${pred.analysis ? `
+          <div class="detail-section">
+            <div class="detail-title">Analyse</div>
+            <p style="color: var(--text-secondary); line-height: 1.8;">${pred.analysis}</p>
+          </div>
+          ` : ''}
+          
+          <!-- Confiance -->
+          <div class="detail-section">
+            <div class="detail-title">Niveau de Confiance</div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              ${stars}
+              <span style="color: var(--text-secondary);">${pred.confidence}/5</span>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      modal.classList.add('active');
+    }
+
+    // Fermer le modal
+    function closeModal() {
+      document.getElementById('prediction-modal').classList.remove('active');
+    }
+
+    // Fermer le modal en cliquant à l'extérieur
+    document.getElementById('prediction-modal').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-overlay')) {
+        closeModal();
+      }
+    });
+
+    // Formatage automatique du code
+    document.getElementById('access-code').addEventListener('input', (e) => {
+      let value = e.target.value.replace(/-/g, '').toUpperCase();
+      let formatted = '';
+      for (let i = 0; i < value.length && i < 12; i++) {
+        if (i > 0 && i % 4 === 0) formatted += '-';
+        formatted += value[i];
+      }
+      e.target.value = formatted;
+    });
+
+    // Initialisation
+    checkStatus();
+    checkSession();
+    
+    // Vérifier le statut toutes les 30 secondes
+  </script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Dxme Prédict</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-logo">
+        <div class="logo-icon" style="background: var(--neon-purple);">D</div>
+        <span class="logo-text" style="font-size: 1rem;">Admin Panel</span>
+      </div>
+      
+      <nav class="admin-nav">
+        <div class="admin-nav-item active" data-section="dashboard">
+          <svg class="admin-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+          </svg>
+          Dashboard
+        </div>
+        <div class="admin-nav-item" data-section="codes">
+          <svg class="admin-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+          </svg>
+          Générer Codes
+        </div>
+        <div class="admin-nav-item" data-section="predictions">
+          <svg class="admin-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          Pronostics
+        </div>
+        <div class="admin-nav-item" data-section="settings">
+          <svg class="admin-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          Paramètres
+        </div>
+      </nav>
+      
+      <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--bg-tertiary);">
+        <div class="admin-nav-item" onclick="logout()">
+          <svg class="admin-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+          </svg>
+          Déconnexion
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="admin-content">
+      <div class="admin-header">
+        <h1 class="admin-title" id="section-title">Dashboard</h1>
+        <div class="status-indicator">
+          <span class="status-dot" id="maintenance-status"></span>
+          <span id="maintenance-text">Site en ligne</span>
+        </div>
+      </div>
+
+      <!-- Section Dashboard -->
+      <section id="section-dashboard" class="admin-section">
+        <div class="admin-stats">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total-codes">0</div>
+            <div class="stat-label">Total Codes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-active-codes" style="color: var(--neon-green);">0</div>
+            <div class="stat-label">Codes Actifs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-used-codes" style="color: var(--neon-purple);">0</div>
+            <div class="stat-label">Codes Utilisés</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-predictions" style="color: var(--neon-yellow);">0</div>
+            <div class="stat-label">Pronostics</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Générer Codes -->
+      <section id="section-codes" class="admin-section hidden">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Générer des Codes d'Accès</h3>
+          </div>
+          <div class="generator-form">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Nombre de codes</label>
+              <input type="number" id="code-count" class="form-input" value="5" min="1" max="100">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Validité (minutes)</label>
+              <select id="code-validity" class="form-select">
+                <option value="60">1 heure</option>
+                <option value="180">3 heures</option>
+                <option value="360">6 heures</option>
+                <option value="720">12 heures</option>
+                <option value="1440" selected>24 heures</option>
+                <option value="2880">48 heures</option>
+                <option value="10080">1 semaine</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+              <button class="btn btn-primary" onclick="generateCodes()">Générer</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="generated-codes" class="card hidden">
+          <div class="card-header">
+            <h3 class="card-title">Codes Générés</h3>
+            <button class="btn btn-secondary btn-small" onclick="copyAllCodes()">Copier tout</button>
+          </div>
+          <div id="codes-list" class="codes-list"></div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Codes d'Accès Existants</h3>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>IP</th>
+                  <th>Statut</th>
+                  <th>Créé</th>
+                  <th>Expire</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="codes-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem;">Chargement...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Pronostics -->
+      <section id="section-predictions" class="admin-section hidden">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Créer un Pronostic</h3>
+          </div>
+          <form id="prediction-form">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Équipe Domicile</label>
+                <input type="text" id="pred-home" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Équipe Extérieur</label>
+                <input type="text" id="pred-away" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Date et Heure</label>
+                <input type="datetime-local" id="pred-datetime" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Compétition</label>
+                <input type="text" id="pred-competition" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cote Domicile</label>
+                <input type="number" step="0.01" id="pred-home-odds" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cote Nul</label>
+                <input type="number" step="0.01" id="pred-draw-odds" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cote Extérieur</label>
+                <input type="number" step="0.01" id="pred-away-odds" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Score Prédit</label>
+                <input type="text" id="pred-score" class="form-input" placeholder="ex: 2-1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confiance (1-5)</label>
+                <select id="pred-confidence" class="form-select">
+                  <option value="1">★☆☆☆☆ Faible</option>
+                  <option value="2">★★☆☆☆</option>
+                  <option value="3" selected>★★★☆☆ Moyenne</option>
+                  <option value="4">★★★★☆</option>
+                  <option value="5">★★★★★ Haute</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Analyse</label>
+              <textarea id="pred-analysis" class="form-textarea" placeholder="Analyse du match..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Créer le Pronostic</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pronostics Existants</h3>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Date</th>
+                  <th>Score</th>
+                  <th>Confiance</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="predictions-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem;">Chargement...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Paramètres -->
+      <section id="section-settings" class="admin-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Paramètres du Site</h3>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Mode Maintenance</label>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" id="maintenance-toggle" onchange="toggleMaintenance()">
+                <span>Activer le mode maintenance</span>
+              </label>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">
+              Cuando está activo, los clientes serán redirigidos a la página de mantenimiento.
+            </p>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Aide</h3>
+          </div>
+          <div style="color: var(--text-secondary); line-height: 1.8;">
+            <p><strong>Pour ajouter un pronostic:</strong></p>
+            <p>1. Allez dans la section "Pronostics"</p>
+            <p>2. Remplissez le formulaire avec les équipes et les détails du match</p>
+            <p>3. Le système générera automatiquement les statistiques</p>
+            <br>
+            <p><strong>Pour générer des codes:</strong></p>
+            <p>1. Allez dans la section "Générer Codes"</p>
+            <p>2. Choisissez le nombre de codes et la durée de validité</p>
+            <p>3. Cliquez sur "Générer" et partagez les codes</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Variables globales
+    let generatedCodesList = [];
+
+    // Vérifier la session admin
+    async function checkAdminSession() {
+      try {
+        const response = await fetch('/api/admin/check');
+        const data = await response.json();
+        
+        if (!data.authenticated) {
+          window.location.href = '/admin';
+        }
+      } catch (error) {
+        window.location.href = '/admin';
+      }
+    }
+
+    // Navigation
+    document.querySelectorAll('.admin-nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const section = item.dataset.section;
+        if (!section || section === 'logout') return;
+        
+        // Mettre à jour la navigation
+        document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        
+        // Afficher la section
+        document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`section-${section}`).classList.remove('hidden');
+        
+        // Mettre à jour le titre
+        const titles = {
+          dashboard: 'Dashboard',
+          codes: 'Générer des Codes',
+          predictions: 'Pronostics',
+          settings: 'Paramètres'
+        };
+        document.getElementById('section-title').textContent = titles[section] || 'Dashboard';
+        
+        // Charger les données appropriées
+        if (section === 'codes') loadCodes();
+        if (section === 'predictions') loadPredictions();
+        if (section === 'settings') loadMaintenanceStatus();
+      });
+    });
+
+    // Charger les statistiques
+    async function loadStats() {
+      try {
+        const response = await fetch('/api/admin/stats');
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('stat-total-codes').textContent = data.stats.totalCodes;
+          document.getElementById('stat-active-codes').textContent = data.stats.activeCodes;
+          document.getElementById('stat-used-codes').textContent = data.stats.usedCodes;
+          document.getElementById('stat-predictions').textContent = data.stats.totalPredictions;
+        }
+      } catch (error) {
+        console.error('Erreur stats:', error);
+      }
+    }
+
+    // Générer des codes
+    async function generateCodes() {
+      const count = parseInt(document.getElementById('code-count').value);
+      const validity = parseInt(document.getElementById('code-validity').value);
+      
+      if (count < 1 || count > 100) {
+        alert('Nombre de codes invalide (1-100)');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/admin/generate-codes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ count, validityMinutes: validity })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          generatedCodesList = data.codes;
+          displayGeneratedCodes(data.codes);
+          loadCodes(); // Recharger la liste
+          loadStats(); // Recharger les stats
+        } else {
+          alert(data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la génération');
+      }
+    }
+
+    // Afficher les codes générés
+    function displayGeneratedCodes(codes) {
+      const container = document.getElementById('generated-codes');
+      const list = document.getElementById('codes-list');
+      
+      list.innerHTML = codes.map(c => `
+        <div class="code-item">
+          <div>
+            <div class="code-copy" onclick="copyCode('${c.code}')">${c.code}</div>
+            <div class="code-expiry">Expire: ${new Date(c.expiresAt).toLocaleString('fr-FR')}</div>
+          </div>
+        </div>
+      `).join('');
+      
+      container.classList.remove('hidden');
+    }
+
+    // Copier un code
+    function copyCode(code) {
+      navigator.clipboard.writeText(code);
+      alert('Code copié: ' + code);
+    }
+
+    // Copier tous les codes
+    function copyAllCodes() {
+      const codes = generatedCodesList.map(c => c.code).join('\n');
+      navigator.clipboard.writeText(codes);
+      alert('Tous les codes copiés!');
+    }
+
+    // Charger la liste des codes
+    async function loadCodes() {
+      try {
+        const response = await fetch('/api/admin/codes');
+        const data = await response.json();
+        
+        if (data.success) {
+          const tbody = document.getElementById('codes-table-body');
+          
+          if (data.codes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">Aucun code</td></tr>';
+            return;
+          }
+          
+          tbody.innerHTML = data.codes.map(c => {
+            let statusBadge = '';
+            switch(c.status) {
+              case 'active': statusBadge = '<span class="badge badge-success">Actif</span>'; break;
+              case 'expired': statusBadge = '<span class="badge badge-danger">Expiré</span>'; break;
+              case 'revoked': statusBadge = '<span class="badge badge-warning">Révoqué</span>'; break;
+              default: statusBadge = '<span class="badge badge-info">Disponible</span>';
+            }
+            
+            return `
+              <tr>
+                <td style="font-family: var(--font-display);">${c.code}</td>
+                <td>${c.ip_address || '-'}</td>
+                <td>${statusBadge}</td>
+                <td>${new Date(c.created_at).toLocaleDateString('fr-FR')}</td>
+                <td>${new Date(c.expires_at).toLocaleDateString('fr-FR')}</td>
+                <td>
+                  ${c.is_active ? `<button class="btn btn-danger btn-small" onclick="revokeCode(${c.id})">Révoquer</button>` : '-'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (error) {
+        console.error('Erreur chargement codes:', error);
+      }
+    }
+
+    // Révoquer un code
+    async function revokeCode(id) {
+      if (!confirm('Êtes-vous sûr de vouloir révoquer ce code?')) return;
+      
+      try {
+        const response = await fetch('/api/admin/revoke-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codeId: id })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          loadCodes();
+          loadStats();
+        } else {
+          alert(data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la révocation');
+      }
+    }
+
+    // Charger les pronostics
+    async function loadPredictions() {
+      try {
+        const response = await fetch('/api/admin/predictions');
+        const data = await response.json();
+        
+        if (data.success) {
+          const tbody = document.getElementById('predictions-table-body');
+          
+          if (data.predictions.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">Aucun pronostic</td></tr>';
+            return;
+          }
+          
+          tbody.innerHTML = data.predictions.map(p => {
+            const stars = '★'.repeat(p.confidence) + '☆'.repeat(5 - p.confidence);
+            let statusBadge = '';
+            switch(p.status) {
+              case 'pending': statusBadge = '<span class="badge badge-warning">En attente</span>'; break;
+              case 'won': statusBadge = '<span class="badge badge-success">Gagné</span>'; break;
+              case 'lost': statusBadge = '<span class="badge badge-danger">Perdu</span>'; break;
+              default: statusBadge = '<span class="badge badge-info">' + p.status + '</span>';
+}
+            
+            return `
+              <tr>
+                <td>${p.home_team} vs ${p.away_team}</td>
+                <td>${new Date(p.match_datetime).toLocaleDateString('fr-FR')}</td>
+                <td>${p.predicted_score || '-'}</td>
+                <td style="color: var(--neon-yellow);">${stars}</td>
+                <td>${statusBadge}</td>
+                <td>
+                  <button class="btn btn-danger btn-small" onclick="deletePrediction(${p.id})">Supprimer</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (error) {
+        console.error('Erreur chargement prédictions:', error);
+      }
+    }
+
+    // Créer un pronostic
+    document.getElementById('prediction-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const data = {
+        home_team: document.getElementById('pred-home').value,
+        away_team: document.getElementById('pred-away').value,
+        match_datetime: document.getElementById('pred-datetime').value,
+        competition: document.getElementById('pred-competition').value,
+        home_odds: parseFloat(document.getElementById('pred-home-odds').value) || null,
+        draw_odds: parseFloat(document.getElementById('pred-draw-odds').value) || null,
+        away_odds: parseFloat(document.getElementById('pred-away-odds').value) || null,
+        predicted_score: document.getElementById('pred-score').value || null,
+        confidence: parseInt(document.getElementById('pred-confidence').value),
+        analysis: document.getElementById('pred-analysis').value || null
+      };
+      
+      try {
+        const response = await fetch('/api/admin/predictions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Pronostic créé avec succès!');
+          e.target.reset();
+          loadPredictions();
+          loadStats();
+        } else {
+          alert(result.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la création');
+      }
+    });
+
+    // Supprimer un pronostic
+    async function deletePrediction(id) {
+      if (!confirm('Êtes-vous sûr de vouloir supprimer ce pronostic?')) return;
+      
+      try {
+        const response = await fetch(`/api/admin/predictions/${id}`, {
+          method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          loadPredictions();
+          loadStats();
+        } else {
+          alert(data.message);
+        }
+      } catch (error) {
+        alert('Erreur lors de la suppression');
+      }
+    }
+
+    // Charger le statut maintenance
+    async function loadMaintenanceStatus() {
+      try {
+        const response = await fetch('/api/admin/maintenance');
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('maintenance-toggle').checked = data.maintenance;
+          updateMaintenanceUI(data.maintenance);
+        }
+      } catch (error) {
+        console.error('Erreur maintenance:', error);
+      }
+    }
+
+    // Mettre à jour l'UI maintenance
+    function updateMaintenanceUI(enabled) {
+      const dot = document.getElementById('maintenance-status');
+      const text = document.getElementById('maintenance-text');
+      
+      if (enabled) {
+        dot.classList.add('maintenance');
+        text.textContent = 'Site en maintenance';
+      } else {
+        dot.classList.remove('maintenance');
+        text.textContent = 'Site en ligne';
+      }
+    }
+
+    // Basculer le mode maintenance
+    async function toggleMaintenance() {
+      const enabled = document.getElementById('maintenance-toggle').checked;
+      
+      try {
+        const response = await fetch('/api/admin/maintenance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          updateMaintenanceUI(enabled);
+          alert(data.message);
+        } else {
+          alert(data.message);
+          document.getElementById('maintenance-toggle').checked = !enabled;
+        }
+      } catch (error) {
+        alert('Erreur lors du changement de mode');
+        document.getElementById('maintenance-toggle').checked = !enabled;
+      }
+    }
+
+    // Déconnexion
+    async function logout() {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      window.location.href = '/admin';
+    }
+
+    // Initialisation
+    checkAdminSession();
+    loadStats();
+  </script>
+</body>
+</html>
